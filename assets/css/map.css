@@ -1,0 +1,227 @@
+
+body {
+    font-family: sans-serif;
+    color: #fff;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+::-webkit-scrollbar-track {
+    background: #2d2733;
+}
+::-webkit-scrollbar-thumb {
+    background: #555;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #dcbfff;
+}
+.world-map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    height: max-content;
+    min-height: 30em;
+    background-color: #151218;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+svg {
+    width: 100vw;
+    height: 100vh;
+}
+path {
+    fill: #443d4b;
+    stroke: #dcbfff;
+    transition: 100ms;
+}
+path:hover {
+    fill: #c99aff;
+}
+.side-panel {
+    position: relative;
+    background-color: #1d1a20;
+    padding: 2em;
+    top: 0;
+    left: -50%;
+    width: 100%;
+    max-width: 30em;
+    height: 100vh;
+    transition: left 0.6s ease, opacity 0.3s ease;
+    overflow: scroll;
+    z-index: 1;
+}
+
+.side-panel .container {
+    padding-block: 2em;
+    transition: 200ms ease-out;
+    left: 10%;
+}
+.side-panel-open {
+    left: -1%;
+    
+}
+
+.hide {
+    opacity: 0;
+}
+.close-btn {
+    position: static;
+    top: 0em;
+    left: 0px;
+    width: 2em;
+    height: 2em;
+    border: none;
+    background-color: #443d4b;
+    color: #fff;
+    font-size: 1.5em;
+    cursor: pointer;
+    z-index: 1100;
+    transition: background-color 0.3s;
+  }
+  
+.close-btn:hover {
+    background-color: #c99aff;
+}
+.close-btn i {
+    font-size: 1em;
+}
+.loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    transition: 200ms;
+}
+.country-flag {
+    width: 60%;
+    max-width: 20em;
+    margin-block: 1em;
+}
+.side-panel .container > ul {
+    margin-top: 2em;
+    list-style: none;
+}
+.side-panel .container > ul > li {
+    margin-bottom: 2em;
+}
+.side-panel li {
+    margin-bottom: 1em;
+    font-size: 1.2em;
+}
+.side-panel ul ul {
+    margin-top: 1em;
+    font-size: 0.7em;
+    list-style: circle;
+    padding-left: 2em;
+}
+.side-panel strong {
+    color: #dcbfff;
+}
+.zoom-controls {
+    position: fixed;
+    top: 1em;
+    right: 1em;
+}
+.zoom-controls button {
+    display: block;
+    width: 1.5em;
+    height: 1.5em;
+    font-size: 2em;
+    background-color: #443d4b;
+    color: #fff;
+    border: 1px #dcbfff solid;
+    cursor: pointer;
+}
+.zoom-controls button:hover {
+    background-color: #2e2a33;
+}
+button:disabled {
+    background-color: #1d1a20;
+    border: 1px #443d4b solid;
+    cursor: default;
+    color: #333;
+}
+.zoom-out {
+    margin-bottom: 10px;
+}
+
+.penjelasan-btn {
+    position: relative;
+    top: 0em;
+    bottom: 150px;
+    left: 30px;
+    width: 10em;
+    height: 2em;
+    border: none;
+    background-color: #443d4b;
+    color: #fff;
+    font-size: 1.5em;
+    cursor: pointer;
+    z-index: 1100;
+    transition: background-color 0.3s;
+}
+
+/* From Uiverse.io by eslam-hany */ 
+.button-container {
+    position: fixed;
+    display: flex;
+    gap: 8px;
+    top: 1em;
+    right: 100px;
+    z-index: 1;
+    display: flex;
+color: rgb(0, 0, 0);
+  width: 250px;
+  height: 40px;
+  align-items: center;
+  justify-content: space-around;
+  border-radius: 10px;
+  background-color:#dcbfff solid;
+  transition: all 0.5s;
+  box-shadow: rgba(54, 53, 53, 0.5) 0px 5px 5px,
+  rgba(220, 191, 225) 0px 5px 15px;
+}
+.button-container:hover {
+  width: 250px;
+  transition: all 0.5s;
+}
+
+.button {
+  outline: 0 ;
+  border: 0 ;
+  padding: 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  background-color: transparent;
+  display: flex;
+  border: none;
+  background: none;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  transition: all ease-in-out 0.3s;
+ 
+}
+
+.button:hover {
+  transform: translateY(-3px);
+}
+
+.icon {
+  font-size: 20px;
+  display: block;
+}
+
+

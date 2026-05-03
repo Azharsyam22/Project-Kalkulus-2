@@ -1,0 +1,90 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Membuat body terbagi dua warna (kiri dan kanan) */
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+
+  font-family: sans-serif;
+}
+
+/* Kotak konten di tengah */
+
+.button-container {
+  position: fixed;
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(0, 73, 144, 0.9);
+  padding: 15px 10px;
+  border-radius: 15px;
+  box-shadow: rgba(0, 0, 0, 0.2) 2px 5px 15px;
+  z-index: 1000;
+}
+
+.button {
+  outline: none;
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 20px;
+  margin: 10px 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.button:hover {
+  transform: scale(1.2);
+}
+
+/* Content stays normal */
+
+
+.content h1 {
+  position: fixed;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(5px);
+  color: #333;
+  padding: 15px 20px;
+  border-radius: 17px;
+  box-shadow: rgba(0, 0, 0, 0.2) 2px 5px 15px;
+  display: inline-block;
+  text-align: center;
+  font-size: 1.8em;
+}
+
+.content p {
+  font-size: 1.2em;
+  left: 50px;
+  color: #555;
+}
+
+.backround{
+    height: 100vh;
+    background-color: aqua;
+    height: 100vh;
+    width: 60%;
+  background: linear-gradient(to right, #2196f3, #03a9f4);
+}
+.backround2{
+    height: 100vh;
+    width: 100vh;
+    background-color: rgb(0, 0, 0);
+    width: 50%;
+    margin-left: 20px;
+    padding-right: 20px;
+}

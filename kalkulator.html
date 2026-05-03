@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Dampak Tarif AS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <style>
+        .button {
+     position: fixed;
+    top: 20px;
+    left: 20px;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.2);
+    padding-block: 0.5rem;
+    padding-inline: 1.25rem;
+    background-color: rgb(20, 80, 121);
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffff;
+    gap: 10px;
+    font-weight: bold;
+    border: 3px solid #ffffff4d;
+    outline: none;
+    overflow: hidden;
+    font-size: 15px;
+    cursor: pointer;
+    z-index: 1000;
+  }
+  
+  .icon {
+    width: 24px;
+    height: 24px;
+    transition: all 0.3s ease-in-out;
+  }
+  
+  .button:hover {
+    transform: scale(1.05);
+    border-color: #fff9;
+  }
+  
+  .button:hover .icon {
+    transform: translate(4px);
+  }
+  
+  .button:hover::before {
+    animation: shine 1.5s ease-out infinite;
+  }
+  
+  .button::before {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 100%;
+    background-image: linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0) 30%,
+      rgba(255, 255, 255, 0.8),
+      rgba(255, 255, 255, 0) 70%
+    );
+    top: 0;
+    left: -100px;
+    opacity: 0.6;
+  }
+  
+  @keyframes shine {
+    0% {
+      left: -100px;
+    }
+  
+    60% {
+      left: 100%;
+    }
+  
+    to {
+      left: 100%;
+    }
+  }
+  
+  /* 1. Definisi keyframes */
+@keyframes fadeSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+        .custom-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+        }
+        .input-highlight {
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #1F2937;
+            color: #E5E7EB;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        @media (max-width: 768px) {
+            .flex-col-mobile {
+                flex-direction: column;
+            }
+            .w-full-mobile {
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen text-gray-200">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-blue-400 mb-2">Kalkulator Dampak Tarif Impor AS</h1>
+            <p class="text-gray-400">Hitung efek tarif terhadap harga, pendapatan pemerintah, dan kesejahteraan konsumen</p>
+        </header>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Input Section -->
+            <div class="bg-gray-800 rounded-lg p-6 custom-shadow w-full lg:w-1/3">
+                <h2 class="text-xl font-semibold text-gray-200 mb-4 border-b border-gray-700 pb-2">Parameter Tarif</h2>
+                
+                <div class="mb-4">
+                    <label for="basePrice" class="block text-sm font-medium text-gray-300 mb-1">Harga Sebelum Tarif (USD)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">$</span>
+                        <input type="number" id="basePrice" class="pl-8 w-full rounded-md border-gray-600 border p-2 bg-gray-700 text-gray-200 focus:input-highlight" placeholder="contoh: 100" value="100">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="tariffType" class="block text-sm font-medium text-gray-300 mb-1">Jenis Tarif</label>
+                    <select id="tariffType" class="w-full rounded-md border-gray-600 border p-2 bg-gray-700 text-gray-200 focus:input-highlight">
+                        <option value="percentage">Persentase (%)</option>
+                        <option value="fixed">Jumlah Tetap ($)</option>
+                    </select>
+                </div>
+                
+                <div class="mb-4" id="percentageContainer">
+                    <label for="tariffPercentage" class="block text-sm font-medium text-gray-300 mb-1">Persentase Tarif</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">%</span>
+                        <input type="number" id="tariffPercentage" class="pr-8 w-full rounded-md border-gray-600 border p-2 bg-gray-700 text-gray-200 focus:input-highlight" placeholder="contoh: 25" value="25">
+                    </div>
+                </div>
+                
+                <div class="mb-4 hidden" id="fixedContainer">
+                    <label for="tariffFixed" class="block text-sm font-medium text-gray-300 mb-1">Jumlah Tarif Tetap</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">$</span>
+                        <input type="number" id="tariffFixed" class="pl-8 w-full rounded-md border-gray-600 border p-2 bg-gray-700 text-gray-200 focus:input-highlight" placeholder="contoh: 25" value="25">
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label for="importQuantity" class="block text-sm font-medium text-gray-300 mb-1">Jumlah Impor (unit)</label>
+                    <input type="number" id="importQuantity" class="w-full rounded-md border-gray-600 border p-2 bg-gray-700 text-gray-200 focus:input-highlight" placeholder="contoh: 1000" value="1000">
+                </div>
+                
+                <div class="flex justify-between">
+                    <button id="calculateBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-md transition duration-200">
+                        Hitung
+                    </button>
+                    <button id="resetBtn" class="bg-gray-600 hover:bg-gray-700 text-gray-200 font-medium py-2 px-6 rounded-md transition duration-200">
+                        Reset
+                    </button>
+                </div>
+                
+                <div class="mt-6">
+                    <h3 class="text-sm font-medium text-gray-300 mb-2">Contoh Skenario:</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button data-scenario="steel" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded-full text-gray-300">Baja (25%)</button>
+                        <button data-scenario="aluminum" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded-full text-gray-300">Aluminium (10%)</button>
+                        <button data-scenario="solar" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded-full text-gray-300">Panel Surya (30%)</button>
+                        <button data-scenario="china" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded-full text-gray-300">Barang China (7.5%)</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="bg-gray-800 rounded-lg p-6 custom-shadow w-full lg:w-2/3">
+                <h2 class="text-xl font-semibold text-gray-200 mb-4 border-b border-gray-700 pb-2">Analisis Dampak Tarif</h2>
+                
+                <div id="resultsContainer" class="hidden">
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-blue-900 p-4 rounded-lg border border-blue-800">
+                            <div class="text-sm text-blue-300 font-medium">Harga Setelah Tarif</div>
+                            <div class="text-2xl font-bold text-blue-400 mt-1" id="postTariffPrice">$125.00</div>
+                            <div class="text-xs text-gray-400 mt-1">Naik <span id="priceIncrease">25%</span></div>
+                        </div>
+                        <div class="bg-green-900 p-4 rounded-lg border border-green-800">
+                            <div class="text-sm text-green-300 font-medium">Pendapatan Pemerintah</div>
+                            <div class="text-2xl font-bold text-green-400 mt-1" id="govRevenue">$25,000</div>
+                            <div class="text-xs text-gray-400 mt-1">Dari <span id="importVolume">1,000</span> unit</div>
+                        </div>
+                        <div class="bg-red-900 p-4 rounded-lg border border-red-800">
+                            <div class="text-sm text-red-300 font-medium">Kerugian Konsumen</div>
+                            <div class="text-2xl font-bold text-red-400 mt-1" id="consumerLoss">$12,500</div>
+                            <div class="text-xs text-gray-400 mt-1">Deadweight loss: <span id="deadweightLoss">$6,250</span></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Comparison Table -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-medium text-gray-200 mb-3">Perbandingan Sebelum & Sesudah</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-700">
+                                <thead class="bg-gray-700">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Metrik</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Sebelum Tarif</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Sesudah Tarif</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Perubahan</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-gray-800 divide-y divide-gray-700">
+                                    <tr>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-300">Harga per Unit</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-400" id="beforePrice">$100.00</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-200" id="afterPrice">$125.00</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-red-400" id="priceChange">+$25.00 (+25%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-300">Total Biaya</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-400" id="beforeTotal">$100,000</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-200" id="afterTotal">$125,000</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-red-400" id="totalChange">+$25,000 (+25%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-300">Surplus Konsumen</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-400" id="beforeSurplus">$50,000</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-200" id="afterSurplus">$37,500</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-red-400" id="surplusChange">-$12,500 (-25%)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-200 mb-3">Dampak Harga & Pendapatan</h3>
+                            <div class="chart-container">
+                                <canvas id="impactChart"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-200 mb-3">Perubahan Kesejahteraan Konsumen</h3>
+                            <div class="chart-container">
+                                <canvas id="welfareChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="placeholder" class="text-center py-12">
+                    <div class="text-gray-500 mb-4">
+                        <i class="fas fa-calculator fa-3x"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-400">Belum Ada Perhitungan</h3>
+                    <p class="text-gray-500 mt-1">Masukkan parameter tarif dan klik "Hitung" untuk melihat analisis dampak</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Explanation Section -->
+        <div class="bg-gray-800 rounded-lg p-6 custom-shadow mt-8">
+            <h2 class="text-xl font-semibold text-gray-200 mb-4 border-b border-gray-700 pb-2">Memahami Dampak Tarif</h2>
+            
+            <div class="prose max-w-none text-gray-300">
+                <h3 class="text-lg font-medium text-gray-200">Bagaimana Tarif Mempengaruhi Ekonomi</h3>
+                <p class="text-gray-400">
+                    Tarif menciptakan beberapa efek ekonomi:
+                </p>
+                <ul class="list-disc pl-5 text-gray-400 space-y-1">
+                    <li><strong class="text-gray-200">Kenaikan Harga:</strong> Tarif meningkatkan harga barang impor, yang dapat menyebabkan harga lebih tinggi bagi konsumen.</li>
+                    <li><strong class="text-gray-200">Pendapatan Pemerintah:</strong> Jumlah tarif yang dikumpulkan pemerintah untuk setiap unit yang diimpor.</li>
+                    <li><strong class="text-gray-200">Penurunan Surplus Konsumen:</strong> Pengurangan kesejahteraan ekonomi yang dialami konsumen karena harga lebih tinggi.</li>
+                    <li><strong class="text-gray-200">Deadweight Loss:</strong> Kerugian bersih bagi masyarakat dari berkurangnya perdagangan dan produksi yang tidak efisien.</li>
+                </ul>
+                
+                <h3 class="text-lg font-medium text-gray-200 mt-4">Menggunakan Kalkulus untuk Mengukur Dampak Kumulatif</h3>
+                <p class="text-gray-400">
+                    Ekonom sering menggunakan kalkulus integral untuk mengukur total dampak tarif di berbagai tingkat harga:
+                </p>
+                <div class="bg-gray-700 p-4 rounded-md my-3">
+                    <p class="font-mono text-sm text-gray-300">
+                        Surplus Konsumen = ∫ dari P<sub>tarif</sub> ke P<sub>maks</sub> [Permintaan(P) dP]
+                    </p>
+                </div>
+                <p class="text-gray-400">
+                    Dimana:
+                </p>
+                <ul class="list-disc pl-5 text-gray-400 space-y-1">
+                    <li><strong class="text-gray-200">P<sub>tarif</sub>:</strong> Harga setelah tarif diterapkan</li>
+                    <li><strong class="text-gray-200">P<sub>maks</sub>:</strong> Harga maksimum yang bersedia dibayar konsumen</li>
+                    <li><strong class="text-gray-200">Permintaan(P):</strong> Fungsi permintaan yang menunjukkan jumlah yang diminta pada setiap harga</li>
+                </ul>
+                <p class="text-gray-400 mt-2">
+                    Integral menghitung area di bawah kurva permintaan antara harga tarif dan harga maksimum, yang mewakili total surplus konsumen. Ketika tarif meningkatkan harga, area ini menyusut, menunjukkan hilangnya kesejahteraan konsumen.
+                </p>
+                
+                <h3 class="text-lg font-medium text-gray-200 mt-4">Pertimbangan Dunia Nyata</h3>
+                <p class="text-gray-400">
+                    Dalam praktiknya, dampak tarif lebih kompleks karena:
+                </p>
+                <ul class="list-disc pl-5 text-gray-400 space-y-1">
+                    <li>Elastisitas harga permintaan (seberapa banyak jumlah yang diminta berubah dengan harga)</li>
+                    <li>Efek substitusi (konsumen beralih ke produk domestik atau impor lainnya)</li>
+                    <li>Tarif balasan dari mitra dagang</li>
+                    <li>Penyesuaian rantai pasokan dari waktu ke waktu</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <a href="map.html">
+      <button class="button">
+        Kembali
+        <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm4.28 10.28a.75.75 0 000-1.06l-3-3a.75.75 0 10-1.06 1.06l1.72 1.72H8.25a.75.75 0 000 1.5h5.69l-1.72 1.72a.75.75 0 101.06 1.06l3-3z"
+            clip-rule="evenodd"
+          ></path>
+        </svg>
+      </button>
+    </a>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const basePriceInput = document.getElementById('basePrice');
+            const tariffTypeSelect = document.getElementById('tariffType');
+            const percentageContainer = document.getElementById('percentageContainer');
+            const fixedContainer = document.getElementById('fixedContainer');
+            const tariffPercentageInput = document.getElementById('tariffPercentage');
+            const tariffFixedInput = document.getElementById('tariffFixed');
+            const importQuantityInput = document.getElementById('importQuantity');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const placeholder = document.getElementById('placeholder');
+            const scenarioButtons = document.querySelectorAll('[data-scenario]');
+            
+            // Charts
+            let impactChart = null;
+            let welfareChart = null;
+            
+            // Event Listeners
+            tariffTypeSelect.addEventListener('change', toggleTariffInput);
+            calculateBtn.addEventListener('click', calculateImpacts);
+            resetBtn.addEventListener('click', resetCalculator);
+            scenarioButtons.forEach(btn => {
+                btn.addEventListener('click', loadScenario);
+            });
+            
+            // Initialize
+            toggleTariffInput();
+            
+            // Functions
+            function toggleTariffInput() {
+                if (tariffTypeSelect.value === 'percentage') {
+                    percentageContainer.classList.remove('hidden');
+                    fixedContainer.classList.add('hidden');
+                } else {
+                    percentageContainer.classList.add('hidden');
+                    fixedContainer.classList.remove('hidden');
+                }
+            }
+            
+            function calculateImpacts() {
+                // Get input values
+                const basePrice = parseFloat(basePriceInput.value);
+                const importQuantity = parseInt(importQuantityInput.value);
+                
+                let tariffAmount, tariffRate;
+                
+                if (tariffTypeSelect.value === 'percentage') {
+                    tariffRate = parseFloat(tariffPercentageInput.value) / 100;
+                    tariffAmount = basePrice * tariffRate;
+                } else {
+                    tariffAmount = parseFloat(tariffFixedInput.value);
+                    tariffRate = tariffAmount / basePrice;
+                }
+                
+                // Calculate impacts
+                const postTariffPrice = basePrice + tariffAmount;
+                const totalPreTariff = basePrice * importQuantity;
+                const totalPostTariff = postTariffPrice * importQuantity;
+                const governmentRevenue = tariffAmount * importQuantity;
+                
+                // Consumer surplus calculations (simplified)
+                // Assume linear demand curve with some elasticity
+                const maxWillingnessToPay = basePrice * 1.5; // Arbitrary assumption
+                const originalConsumerSurplus = 0.5 * (maxWillingnessToPay - basePrice) * importQuantity;
+                const newConsumerSurplus = 0.5 * (maxWillingnessToPay - postTariffPrice) * importQuantity * 0.9; // Reduced quantity due to higher price
+                const consumerLoss = originalConsumerSurplus - newConsumerSurplus;
+                const deadweightLoss = consumerLoss - governmentRevenue;
+                
+                // Update results display
+                document.getElementById('postTariffPrice').textContent = `$${postTariffPrice.toFixed(2)}`;
+                document.getElementById('priceIncrease').textContent = `${(tariffRate * 100).toFixed(1)}%`;
+                document.getElementById('govRevenue').textContent = `$${governmentRevenue.toLocaleString()}`;
+                document.getElementById('importVolume').textContent = importQuantity.toLocaleString();
+                document.getElementById('consumerLoss').textContent = `$${Math.round(consumerLoss).toLocaleString()}`;
+                document.getElementById('deadweightLoss').textContent = `$${Math.round(deadweightLoss).toLocaleString()}`;
+                
+                // Update comparison table
+                document.getElementById('beforePrice').textContent = `$${basePrice.toFixed(2)}`;
+                document.getElementById('afterPrice').textContent = `$${postTariffPrice.toFixed(2)}`;
+                document.getElementById('priceChange').textContent = `+$${tariffAmount.toFixed(2)} (+${(tariffRate * 100).toFixed(1)}%)`;
+                
+                document.getElementById('beforeTotal').textContent = `$${totalPreTariff.toLocaleString()}`;
+                document.getElementById('afterTotal').textContent = `$${totalPostTariff.toLocaleString()}`;
+                document.getElementById('totalChange').textContent = `+$${governmentRevenue.toLocaleString()} (+${(tariffRate * 100).toFixed(1)}%)`;
+                
+                document.getElementById('beforeSurplus').textContent = `$${Math.round(originalConsumerSurplus).toLocaleString()}`;
+                document.getElementById('afterSurplus').textContent = `$${Math.round(newConsumerSurplus).toLocaleString()}`;
+                document.getElementById('surplusChange').textContent = `-$${Math.round(consumerLoss).toLocaleString()} (-${((consumerLoss / originalConsumerSurplus) * 100).toFixed(1)}%)`;
+                
+                // Show results and hide placeholder
+                resultsContainer.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                
+                // Create charts
+                createImpactChart(basePrice, postTariffPrice, governmentRevenue);
+                createWelfareChart(originalConsumerSurplus, newConsumerSurplus, governmentRevenue, deadweightLoss);
+            }
+            
+            function createImpactChart(basePrice, postTariffPrice, governmentRevenue) {
+                const ctx = document.getElementById('impactChart').getContext('2d');
+                
+                // Destroy previous chart if exists
+                if (impactChart) {
+                    impactChart.destroy();
+                }
+                
+                impactChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Kenaikan Harga', 'Pendapatan Pemerintah'],
+                        datasets: [{
+                            label: 'USD',
+                            data: [postTariffPrice - basePrice, governmentRevenue / 1000], // Divide revenue by 1000 for scale
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.7)',
+                                'rgba(16, 185, 129, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(59, 130, 246, 1)',
+                                'rgba(16, 185, 129, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Jumlah (USD)',
+                                    font: {
+                                        weight: 'bold'
+                                    }
+                                },
+                                ticks: {
+                                    callback: function(value, index, values) {
+                                        if (index === 0) return `$${value}`;
+                                        return index === 1 ? `$${value}k` : value;
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) label += ': ';
+                                        if (context.label === 'Kenaikan Harga') {
+                                            label += `$${context.raw.toFixed(2)} per unit`;
+                                        } else {
+                                            label += `$${(context.raw * 1000).toLocaleString()} total`;
+                                        }
+                                        return label;
+                                    }
+                                }
+                            },
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+            
+            function createWelfareChart(originalSurplus, newSurplus, governmentRevenue, deadweightLoss) {
+                const ctx = document.getElementById('welfareChart').getContext('2d');
+                
+                // Destroy previous chart if exists
+                if (welfareChart) {
+                    welfareChart.destroy();
+                }
+                
+                welfareChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Surplus Awal', 'Surplus Baru', 'Pendapatan Gov', 'Deadweight Loss'],
+                        datasets: [{
+                            label: 'USD',
+                            data: [originalSurplus / 1000, newSurplus / 1000, governmentRevenue / 1000, deadweightLoss / 1000],
+                            backgroundColor: [
+                                'rgba(99, 102, 241, 0.7)',
+                                'rgba(99, 102, 241, 0.4)',
+                                'rgba(16, 185, 129, 0.7)',
+                                'rgba(239, 68, 68, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(99, 102, 241, 1)',
+                                'rgba(99, 102, 241, 1)',
+                                'rgba(16, 185, 129, 1)',
+                                'rgba(239, 68, 68, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Jumlah (USD dalam ribuan)',
+                                    font: {
+                                        weight: 'bold'
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) label += ': ';
+                                        label += `$${(context.raw * 1000).toLocaleString()}`;
+                                        return label;
+                                    }
+                                }
+                            },
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+            
+            function resetCalculator() {
+                basePriceInput.value = '100';
+                tariffPercentageInput.value = '25';
+                tariffFixedInput.value = '25';
+                importQuantityInput.value = '1000';
+                tariffTypeSelect.value = 'percentage';
+                toggleTariffInput();
+                
+                resultsContainer.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                
+                if (impactChart) {
+                    impactChart.destroy();
+                    impactChart = null;
+                }
+                
+                if (welfareChart) {
+                    welfareChart.destroy();
+                    welfareChart = null;
+                }
+            }
+            
+            function loadScenario(e) {
+                const scenario = e.target.dataset.scenario;
+                
+                switch(scenario) {
+                    case 'steel':
+                        basePriceInput.value = '800';
+                        tariffTypeSelect.value = 'percentage';
+                        tariffPercentageInput.value = '25';
+                        importQuantityInput.value = '5000';
+                        break;
+                    case 'aluminum':
+                        basePriceInput.value = '2500';
+                        tariffTypeSelect.value = 'percentage';
+                        tariffPercentageInput.value = '10';
+                        importQuantityInput.value = '2000';
+                        break;
+                    case 'solar':
+                        basePriceInput.value = '300';
+                        tariffTypeSelect.value = 'percentage';
+                        tariffPercentageInput.value = '30';
+                        importQuantityInput.value = '10000';
+                        break;
+                    case 'china':
+                        basePriceInput.value = '150';
+                        tariffTypeSelect.value = 'percentage';
+                        tariffPercentageInput.value = '7.5';
+                        importQuantityInput.value = '50000';
+                        break;
+                }
+                
+                toggleTariffInput();
+                calculateImpacts();
+            }
+        });
+    </script>
+</body>
+</html>
